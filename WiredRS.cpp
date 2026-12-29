@@ -292,21 +292,21 @@ static int selfTest(){
     s.up=s.ll=true;s.v4=true;p.observe(s,126000,1126);s.v4=false;s.lease=0;p.observe(s,128000,1128);
     if(p.at!=216000)return 23;
     s.v4=true;s.lease=1166;p.observe(s,166000,1166);if(p.at!=171000)return 24;
-    // Replay the real 01:25:34 link-up: cached dual stack, loss of IPv6,
-    // DHCP timeout, then a new lease for the same IPv4 address at 01:26:18.
-    Plan r;State x;x.up=x.ll=x.global=x.route=x.v4=true;x.lease=1798563923;
-    r.observe(x,0,1798565100);r.observe(State{},3038,1798565123);
-    r.observe(x,14228,1798565134);x.global=x.route=false;
+    // Replay a link-up with cached dual stack, loss of IPv6,
+    // DHCP timeout, then a new lease for the same IPv4 address.
+    Plan r;State x;x.up=x.ll=x.global=x.route=x.v4=true;x.lease=1700000000;
+    r.observe(x,0,1700000100);r.observe(State{},3038,1700000123);
+    r.observe(x,14228,1700000134);x.global=x.route=false;
     for(Time t:{15229ULL,20255ULL,30273ULL}){
-        r.observe(x,t,1798565120+t/1000);
+        r.observe(x,t,1700000120+t/1000);
         if(r.confirmed || r.at!=104228 || r.recheck==never)return 31;
     }
-    x.v4=false;x.lease=0;r.observe(x,40592,1798565160);
+    x.v4=false;x.lease=0;r.observe(x,40592,1700000160);
     if(r.at!=104228 || r.recheck!=never)return 32;
-    x.v4=true;x.lease=1798565178;r.observe(x,58682,1798565178);
+    x.v4=true;x.lease=1700000178;r.observe(x,58682,1700000178);
     if(!r.confirmed || r.at!=63682 || r.recheck!=never)return 33;
-    r.observe(x,63682,1798565183);if(r.at!=63682)return 34;
-    r.tried(63682);x.global=x.route=true;r.observe(x,63859,1798565183);
+    r.observe(x,63682,1700000183);if(r.at!=63682)return 34;
+    r.tried(63682);x.global=x.route=true;r.observe(x,63859,1700000183);
     if(r.at!=never||r.recheck!=never)return 35;
     // Late lease publication without a new address event, backwards time step,
     // same-second reconnect and failure of the API must all be safe.
@@ -318,7 +318,7 @@ static int selfTest(){
     q.observe(State{},800,800);q.observe(x,900,500);q.observe(x,1500,801);
     if(q.confirmed||q.at!=90900)return 39;
     x.lease=0;q.observe(x,90900,890);if(q.at!=90900||q.recheck!=never)return 40;
-    logLine("PASS 01:25 replay: old lease blocked both sends; new lease 1798565178 -> 01:26:23.682; RA cancels retries");
+    logLine("PASS replay: old lease blocked both sends; new lease armed the delayed RS; RA cancels retries");
     logLine("PASS delayed lease, same-second reconnect, clock rollback, unavailable lease and 90s fallback");
     IN6_ADDR ip{};if(InetPtonA(AF_INET6,"fe80::1",&ip)!=1)return 25;
     auto f=makeFrame(ip);
@@ -348,3 +348,4 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR arg,int){
     else rc=9;
     WSACleanup();return rc;
 }
+
