@@ -1,0 +1,7 @@
+WiredRS.exe
+*.obj
+*.pdb
+WiredRS.log
+WiredRS.log.1
+.vs/
+out/
